@@ -12,24 +12,17 @@ use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         /**
-         * PENGAMAN UNTUK DEPLOYMENT
-         * Kita cek apakah aplikasi sedang dijalankan via browser atau terminal.
-         * Kode di dalam IF ini tidak akan jalan saat proses "Build" di Railway,
-         * sehingga tidak akan menyebabkan error database.
+         * PENGAMAN DEPLOYMENT:
+         * Kode di bawah hanya akan jalan jika diakses lewat Browser.
+         * Ini mencegah error "mysql.railway.internal failed" saat proses Build.
          */
         if (!app()->runningInConsole()) {
             
@@ -45,16 +38,12 @@ class AppServiceProvider extends ServiceProvider
                 View::share('setting', $setting);
             }
 
-            // 2. View Composer untuk Data yang Butuh Auth (Login)
+            // 2. View Composer untuk Data yang Butuh Auth
             View::composer('*', function ($view) {
                 if (auth()->check()) {
-                    // Hitung Izin Pending (Status 'pending')
                     $izinCount = Izin::where('status', 'pending')->count();
-                    
-                    // Hitung Pengajuan Absen Pending (Lupa Absen / Dinas Luar)
                     $absenCount = PengajuanAbsen::where('status', 'pending')->count();
 
-                    // Kirim variabel ke sidebar/view
                     $view->with([
                         'pengajuan_izin_count' => $izinCount,
                         'pengajuan_absen_count' => $absenCount
