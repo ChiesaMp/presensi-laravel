@@ -76,7 +76,7 @@
                             <form action="{{ route('shift.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Hapus shift {{ $s->nama_shift }}?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="p-3 text-slate-300 hover:text-white hover:bg-rose-500 rounded-xl transition-all duration-300 shadow-hover">
+                                <button type="submit" class="p-3 text-slate-300 hover:text-white hover:bg-rose-500 rounded-xl transition-all duration-300">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </form>
@@ -101,9 +101,10 @@
 {{-- MODAL TAMBAH SHIFT --}}
 <div id="modalShift" class="fixed inset-0 z-[100] hidden overflow-y-auto">
     <div class="flex items-center justify-center min-h-screen px-4 py-10">
+        {{-- Overlay dengan penutup modal jika diklik --}}
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" onclick="closeShiftModal()"></div>
         
-        <div class="bg-white rounded-[2.5rem] p-8 md:p-12 shadow-2xl relative w-full max-w-md border border-slate-100 transform transition-all animate-modal-in mx-auto">
+        <div class="bg-white rounded-[2.5rem] p-8 md:p-12 shadow-2xl relative w-full max-w-md border border-slate-100 transform transition-all mx-auto">
             
             <div class="flex justify-between items-start mb-10">
                 <div>
@@ -115,6 +116,7 @@
                 </button>
             </div>
             
+            {{-- Pastikan @csrf tepat berada di bawah tag <form> --}}
             <form action="{{ route('shift.store') }}" method="POST">
                 @csrf
                 <div class="space-y-6">
@@ -183,16 +185,17 @@
         if(this.checked) {
             jamMasuk.value = "00:00";
             jamPulang.value = "00:00";
-            jamMasuk.readOnly = true;
-            jamPulang.readOnly = true;
+            // Gunakan disabled agar user tidak bisa input saat mode OFF
+            jamMasuk.style.pointerEvents = "none";
+            jamPulang.style.pointerEvents = "none";
             namaShift.value = "OFF / LIBUR";
             sectionJam.style.opacity = "0.3";
             sectionJam.style.filter = "grayscale(1)";
         } else {
             jamMasuk.value = "";
             jamPulang.value = "";
-            jamMasuk.readOnly = false;
-            jamPulang.readOnly = false;
+            jamMasuk.style.pointerEvents = "auto";
+            jamPulang.style.pointerEvents = "auto";
             namaShift.value = "";
             sectionJam.style.opacity = "1";
             sectionJam.style.filter = "grayscale(0)";
